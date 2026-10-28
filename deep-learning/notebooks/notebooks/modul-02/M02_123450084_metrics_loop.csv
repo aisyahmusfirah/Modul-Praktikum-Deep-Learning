@@ -1,5 +1,0 @@
-seed,tahap,yang_diperbaiki,loss_awal,loss_akhir,benar,catatan
-84,perbaikan-1: logits langsung,perbaikan-1: logits langsung,0.7204139173875357,0.7204139173875357,0,"one of the variables needed for gradient computation has been modified by an inplace operation: [torch.DoubleTensor [4, 1]], which is output 0 of AsStrided, is at version 2; expected version 1 instead. Hint: enable anomaly detection to find the operation that failed to compute its gradient, with torch.autograd.set_detect_anomaly(True, check_nan=False)."
-84,perbaikan-2: backward sebelum step,perbaikan-2: backward sebelum step,0.7204139173875357,0.6962851091390361,2,
-84,perbaikan-3: zero_grad setiap epoch,perbaikan-3: zero_grad setiap epoch,0.7204139173875357,0.6933199628814545,2,
-84,perbaikan-4: tambah ReLU,perbaikan-4: tambah ReLU,0.7084013438406268,0.497062488035817,3,

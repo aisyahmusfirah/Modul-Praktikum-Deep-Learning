@@ -1,3 +1,0 @@
-﻿module,student_id,run_id,seed,dataset,arsitektur,parameter,perkalian,n_update,train_loss,val_loss,val_acc,gap,detik_per_epoch,catatan
-M05,123450084,fnn,84,fashion,Flatten -> Linear -> ReLU -> Linear,421360,420820,790,0.194382044,0.42125415,0.852,0.226872107,0.28493945,device=cpu
-M05,123450084,cnn-baseline,84,fashion,Conv2d -> ReLU -> MaxPool2d -> Conv2d -> ReLU -> MaxPool2d -> Flatten -> Linear -> ReLU -> Linear,421642,4241152,790,0.205928464,0.376338745,0.8655,0.170410281,3.18988355,device=cpu
