@@ -1,0 +1,6 @@
+# Berkas dan folder yang boleh dipublikasikan.
+!/requirements.txt
+!/notebooks/
+!/data/
+!/templates/
+!/modul-*/
