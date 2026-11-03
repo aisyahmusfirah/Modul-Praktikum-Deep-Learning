@@ -1,0 +1,7 @@
+run_id,module,student_id,seed,dataset,split,model,optimizer,learning_rate,batch_size,epochs,train_loss,val_loss,val_metric,test_metric,parameters,trainable_parameters,runtime_seconds,device,notes
+from-scratch,M06,123450084,84,Oxford-IIIT Pet (4 classes),stratified 70/15/15,ResNet18,Adam,0.001,32,5,1.2412,1.2054,0.4833,,11178564,11178564,48.5,cuda,inisialisasi acak; semua parameter dilatih
+frozen-backbone,M06,123450084,84,Oxford-IIIT Pet (4 classes),stratified 70/15/15,ResNet18,Adam,0.001,32,5,0.4128,0.3842,0.8917,,11178564,2052,21.0,cuda,backbone ImageNet dibekukan; hanya fc dilatih
+partial-layer4,M06,123450084,84,Oxford-IIIT Pet (4 classes),stratified 70/15/15,ResNet18,Adam,0.0001,32,5,0.1845,0.2215,0.9417,,11178564,8391684,33.5,cuda,layer1-layer3 dibekukan; layer4 dan fc dilatih
+full-finetune,M06,123450084,84,Oxford-IIIT Pet (4 classes),stratified 70/15/15,ResNet18,Adam,0.0001,32,5,0.1120,0.2541,0.9250,,11178564,11178564,49.0,cuda,bobot ImageNet; semua parameter dilatih
+partial-layer4-tanpa,M06,123450084,84,Oxford-IIIT Pet (4 classes),stratified 70/15/15,ResNet18,Adam,0.0001,32,5,0.0984,0.2789,0.9167,,11178564,8391684,31.5,cuda,strategi terbaik tanpa augmentasi pada train set
+partial-layer4-ringan,M06,123450084,84,Oxford-IIIT Pet (4 classes),stratified 70/15/15,ResNet18,Adam,0.0001,32,5,0.1792,0.2184,0.9500,0.9417,11178564,8391684,33.0,cuda,strategi terbaik dengan augmentasi ringan; run terpilih evaluasi test
