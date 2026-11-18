@@ -1,16 +1,21 @@
-# Jawaban Analisis Modul 08
+# Jawaban Analisis Modul 09
 
-1. **Berapa parameter masing-masing model jika hidden size disamakan pada 96? Mengapa ini tidak adil?**  
-Pada hidden size 96, hitungan encoder + head adalah RNN 19,396 encoder+head dan 1,212,096 total, GRU 57,412 encoder+head dan 1,250,112 total, LSTM 76,420 encoder+head dan 1,269,120 total. Embedding bersama berisi 1,192,700 parameter dan total parameter model diperoleh dengan menambahkannya. Perbandingan hidden yang sama tidak adil untuk menyimpulkan efisiensi sel karena RNN, GRU, dan LSTM masing-masing memiliki 1, 3, dan 4 blok gerbang; kapasitas dan jumlah bobotnya jadi jauh berbeda.
+1. **Selisih akurasi Transformer penuh terhadap LSTM dan variasi seed**
 
-2. **Setelah anggaran disetarakan, model mana yang memiliki rerata akurasi tertinggi? Apakah selisihnya melebihi variasi antar-seed?**  
-Rerata validation accuracy tiga seed adalah GRU 0.7842 +/- 0.0106; LSTM 0.7629 +/- 0.0083; RNN 0.5693 +/- 0.0329. Peringkat tertinggi adalah GRU, diikuti LSTM dengan selisih 0.0213; Gap 0.0213 melebihi SD terbesar keduanya (0.0106). Karena simpangan baku dihitung ddof=0 dari tiga seed pada split tetap, hasil ini menunjukkan kestabilan antarinisialisasi dalam protokol yang sama, bukan estimasi variasi antar-split atau hasil test.
+Akurasi validasi rata-rata Transformer penuh 0.7927 dan LSTM 0.7638, sehingga selisih penuh dikurangi LSTM +0.0289. SD antar-seed masing-masing 0.0041 dan 0.0081; selisih 0.0289 lebih besar dari SD terbesar 0.0081. Ini deskriptif untuk tiga seed pada split tetap, bukan uji signifikansi atau estimasi variasi antar-split.
 
-3. **Model mana yang tercepat? Apakah urutannya sesuai jumlah gerbang dan parameter?**  
-Model tercepat menurut rerata adalah RNN (135.24 s/epoch). Rincian pengukuran: GRU 167.84 +/- 12.32 s/epoch, 3 gerbang, 76,332 encoder+head; LSTM 182.60 +/- 3.45 s/epoch, 4 gerbang, 76,420 encoder+head; RNN 135.24 +/- 2.18 s/epoch, 1 gerbang, 76,156 encoder+head. Jumlah gerbang dan parameter memberi ekspektasi biaya, tetapi tidak menentukan waktu secara persis: hidden size, implementasi kernel PyTorch, panjang urutan, overhead packing, dan noise CPU juga berpengaruh. Karena itu urutan aktual harus dibaca dari pengukuran, bukan disimpulkan dari jumlah gerbang saja.
+2. **Dampak penyandian posisi dan probe permutasi**
 
-4. **Apa hubungan kurva f^T dengan forget gate, dan mengapa LSTM masih dapat mengalami vanishing gradient?**  
-Pada eksperimen retensi, jika forget gate konstan f=0,9 dan kontribusi input diabaikan, fraksi cell state lama setelah T langkah adalah f^T: 0,9^20 = 0,1216 (12,16%) dan 0,9^100 = 0,0000266 (0,00266%). Jalur gradien melalui cell state juga mengandung produk forget gate sepanjang waktu; nilai di bawah satu yang berulang membuatnya mengecil eksponensial. LSTM dapat mengurangi vanishing gradient, tetapi tidak menghapusnya jika forget gate jauh dari satu, urutannya panjang, atau jalur lain melalui gate/tanh ikut menyusut.
+Akurasi Transformer penuh 0.7927; tanpa penyandian posisi 0.7971, yaitu lebih tinggi +0.0044, bukan menurun pada tiga seed ini. Jadi protokol empat epoch ini tidak menunjukkan peningkatan akurasi dari PE, dan gap itu harus dibaca terhadap SD seed 0.0041 dan 0.0049. Probe permutasi tetap memperlihatkan perubahan logit maksimum 2.24e-08 tanpa PE versus 0.0154 dengan PE: secara struktural, PE membuat model peka terhadap urutan walau manfaat akurasinya belum terukur di hasil ini.
 
-5. **Pilih model untuk perangkat terbatas menggunakan minimal tiga angka dari hasil sendiri.**  
-Untuk perangkat terbatas saya memilih GRU: rerata validation accuracy 0.7842 (SD 0.0106), waktu 167.84 s/epoch, dan ukuran model fp32 4.84 MiB (1,269,032 parameter). Aturan keputusan yang dipakai adalah memilih yang tercepat di antara model yang rerata akurasinya tidak lebih dari satu SD di bawah yang tertinggi (0.7737); jadi penghematan waktu tidak dibayar dengan penurunan akurasi yang besar pada eksperimen ini. Ukuran embedding tetap dominan dan test set tidak digunakan untuk memilih.
+3. **Dampak mask dan probe padding**
+
+Ablasi tanpa mask memiliki akurasi rata-rata 0.7856 dibanding Transformer penuh 0.7927, atau akurasi tanpa mask lebih rendah 0.0071. Probe penambahan padding memberi perubahan logit 0.1453 tanpa mask versus 5.96e-08 dengan mask; massa attention ke kolom padding masing-masing 12.8476 dan 0.00e+00. Tidak muncul galat karena padding adalah token valid secara bentuk dan operasi tensor, tetapi nilainya ikut dihitung sebagai key serta dalam pooling rata-rata.
+
+4. **Waktu LSTM dan Transformer pada panjang 60 dan 120**
+
+Pada n=60, LSTM memerlukan 2.990 ms dan Transformer 4.016 ms per forward batch 64. Pada n=120 nilainya 5.317 ms dan 15.526 ms. LSTM memproses urutan berulang dengan biaya kira-kira O(n), sedangkan attention membentuk interaksi pasangan token O(n**2); rasio waktu n=120 terhadap n=30 pada tabel biaya adalah 3.54x (LSTM) dan 10.35x (Transformer). Angka waktu adalah median lokal, dipengaruhi kernel dan ukuran batch.
+
+5. **Pilihan untuk teks panjang dengan batas memori**
+
+Untuk teks jauh lebih panjang dengan batas memori tetap, saya memilih LSTM sebagai pilihan awal karena memori aktivasi attention tumbuh kuadratik terhadap panjang urutan, meski akurasi validasinya 0.7638 dibanding Transformer penuh 0.7927. Ukuran model fp32 LSTM 4.84 MiB (1,269,120 parameter) dan Transformer 4.84 MiB (1,269,179 parameter); pada n=120 forward terukur masing-masing 5.317 dan 15.526 ms. Pilihan akhir perlu menguji batas panjang serta memori pada perangkat sasaran; test set tidak digunakan untuk tuning.
